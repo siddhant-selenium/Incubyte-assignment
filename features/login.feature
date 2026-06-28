@@ -29,3 +29,30 @@ Feature: Login and Account Overview on ParaBank
       | username        | password    |
       | ghost_user_0001 | wrongPass99 |
       |                 |             |
+
+  @regression @negative
+  Scenario: Login fails when only the username is provided
+    Given I have registered a new ParaBank account
+    When I log in with my username and a blank password
+    Then I should see a login error message
+    And I should not be logged in
+
+  @regression @edge
+  Scenario: Login is case-sensitive for the username
+    Given I have registered a new ParaBank account
+    When I log in using my username in uppercase
+    Then I should see a login error message
+    And I should not be logged in
+
+  @regression @edge
+  Scenario: Leading and trailing spaces around the username are not trimmed
+    Given I have registered a new ParaBank account
+    When I log in with my username padded with spaces
+    Then I should see a login error message
+    And I should not be logged in
+
+  @regression @negative @security
+  Scenario: SQL-injection style credentials are rejected
+    Given I am on the ParaBank login page
+    When I attempt to log in with username "admin' OR '1'='1" and password "x"
+    Then I should see a login error message

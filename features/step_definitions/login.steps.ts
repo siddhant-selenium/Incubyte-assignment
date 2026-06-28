@@ -27,6 +27,21 @@ When('I log in with an incorrect password', async function (this: CustomWorld) {
   await this.loginPage.login(this.user.username, 'definitely-wrong-pass');
 });
 
+When('I log in with my username and a blank password', async function (this: CustomWorld) {
+  await this.loginPage.open();
+  await this.loginPage.login(this.user.username, '');
+});
+
+When('I log in using my username in uppercase', async function (this: CustomWorld) {
+  await this.loginPage.open();
+  await this.loginPage.login(this.user.username.toUpperCase(), this.user.password);
+});
+
+When('I log in with my username padded with spaces', async function (this: CustomWorld) {
+  await this.loginPage.open();
+  await this.loginPage.login(`  ${this.user.username}  `, this.user.password);
+});
+
 When(
   'I attempt to log in with username {string} and password {string}',
   async function (this: CustomWorld, username: string, password: string) {

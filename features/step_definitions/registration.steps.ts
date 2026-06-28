@@ -50,6 +50,51 @@ When(
   }
 );
 
+When(
+  'I register with a valid user but the {string} field is empty',
+  async function (this: CustomWorld, field: keyof typeof this.user) {
+    const userWithGap = { ...this.user, [field]: '' };
+    await this.registrationPage.fillForm(userWithGap);
+    await this.registrationPage.submit();
+  }
+);
+
+When(
+  'I register with single-character first and last names',
+  async function (this: CustomWorld) {
+    this.user = { ...this.user, firstName: 'A', lastName: 'B' };
+    await this.registrationPage.fillForm(this.user);
+    await this.registrationPage.submit();
+  }
+);
+
+When(
+  'I register with special characters in the name fields',
+  async function (this: CustomWorld) {
+    this.user = {
+      ...this.user,
+      firstName: "Renée-Anne",
+      lastName: "O'Brien",
+    };
+    await this.registrationPage.fillForm(this.user);
+    await this.registrationPage.submit();
+  }
+);
+
+When(
+  'I register with whitespace-only values in mandatory fields',
+  async function (this: CustomWorld) {
+    const blanked = {
+      ...this.user,
+      firstName: '   ',
+      lastName: '   ',
+      address: '   ',
+    };
+    await this.registrationPage.fillForm(blanked);
+    await this.registrationPage.submit();
+  }
+);
+
 Then('I should see a registration success message', async function (this: CustomWorld) {
   const heading = await this.registrationPage.getSuccessHeading();
   expect(heading).toContain(`Welcome ${this.user.username}`);
