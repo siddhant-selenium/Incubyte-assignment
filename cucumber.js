@@ -5,7 +5,6 @@ const common = [
   '--require features/step_definitions/**/*.ts',
   '--format json:reports/cucumber-report.json',
   '--format progress-bar',
-  '--format @cucumber/pretty-formatter',
   '--publish-quiet',
 ].join(' ');
 

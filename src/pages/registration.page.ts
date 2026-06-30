@@ -2,6 +2,7 @@ import { Page, Locator } from '@playwright/test';
 import { BasePage } from './base.page';
 import { UserData } from '@utils/data-generator';
 import { logger } from '@utils/logger';
+import { config } from '@config/env.config';
 
 /**
  * Page Object for the ParaBank "Register" screen.
@@ -44,10 +45,8 @@ export class RegistrationPage extends BasePage {
     this.welcomeMessage = page.locator('#rightPanel p');
     this.errorMessages = page.locator('span.error');
   }
-
   public async open(): Promise<void> {
-    await this.navigate();
-    await this.click(this.registerLink, 'Register link');
+    await this.page.goto(config.registerUrl);
   }
 
   /** Fill every field of the registration form from a UserData object. */
@@ -86,15 +85,16 @@ export class RegistrationPage extends BasePage {
   }
 
   public async getValidationErrors(): Promise<string[]> {
-    const count = await this.errorMessages.count();
-    const errors: string[] = [];
-    for (let i = 0; i < count; i += 1) {
-      const text = (await this.errorMessages.nth(i).textContent())?.trim();
-      if (text) {
-        errors.push(text);
-      }
-    }
-    logger.info(`Captured ${errors.length} validation error(s)`);
-    return errors;
+    await this.errorMessages.first().waitFor({
+      state: 'visible',
+    });
+
+    const errors = await this.errorMessages.allTextContents();
+
+    logger.info(`Captured ${errors.length} validation error(s): ${errors.join(' | ')}`);
+
+    return errors
+      .map(error => error.trim())
+      .filter(Boolean);
   }
 }

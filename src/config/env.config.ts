@@ -9,6 +9,7 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env') });
  */
 export interface EnvironmentConfig {
   baseUrl: string;
+  registerUrl: string;
   browser: 'chromium' | 'firefox' | 'webkit';
   headless: boolean;
   defaultTimeout: number;
@@ -29,6 +30,9 @@ export const config: EnvironmentConfig = {
   baseUrl:
     process.env.BASE_URL ??
     'https://parabank.parasoft.com/parabank/index.htm?ConnType=JDBC',
+  registerUrl:
+    process.env.REGISTER_URL ??
+    'https://parabank.parasoft.com/parabank/register.htm',
   browser: (process.env.BROWSER as EnvironmentConfig['browser']) ?? 'chromium',
   headless: toBool(process.env.HEADLESS, true),
   defaultTimeout: toNumber(process.env.DEFAULT_TIMEOUT, 30_000),

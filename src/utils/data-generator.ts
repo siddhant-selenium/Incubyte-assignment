@@ -1,7 +1,5 @@
-/**
- * Generates unique, realistic test data so each run registers a fresh user.
- * Avoids data collisions on the shared ParaBank demo environment (DRY).
- */
+import { faker } from '@faker-js/faker';
+
 export interface UserData {
   firstName: string;
   lastName: string;
@@ -16,60 +14,20 @@ export interface UserData {
 }
 
 export class DataGenerator {
-  private static readonly FIRST_NAMES = [
-    'James',
-    'Olivia',
-    'Liam',
-    'Emma',
-    'Noah',
-    'Ava',
-    'William',
-    'Sophia',
-  ];
-
-  private static readonly LAST_NAMES = [
-    'Smith',
-    'Johnson',
-    'Williams',
-    'Brown',
-    'Jones',
-    'Garcia',
-    'Miller',
-    'Davis',
-  ];
-
-  private static pick<T>(items: readonly T[]): T {
-    return items[Math.floor(Math.random() * items.length)];
-  }
-
-  private static randomDigits(length: number): string {
-    let result = '';
-    for (let i = 0; i < length; i += 1) {
-      result += Math.floor(Math.random() * 10).toString();
-    }
-    return result;
-  }
-
-  /**
-   * Build a complete, unique user. Username is timestamp-suffixed to
-   * guarantee uniqueness across parallel / repeated executions.
-   */
   public static generateUser(): UserData {
-    const firstName = this.pick(this.FIRST_NAMES);
-    const lastName = this.pick(this.LAST_NAMES);
-    const uniqueSuffix = `${Date.now()}${this.randomDigits(3)}`;
+    const uniqueSuffix = `${Date.now()}${faker.number.int({ min: 100, max: 999 })}`;
 
     return {
-      firstName,
-      lastName,
-      address: `${this.randomDigits(3)} Maple Street`,
-      city: 'Austin',
-      state: 'TX',
-      zipCode: this.randomDigits(5),
-      phone: this.randomDigits(10),
-      ssn: `${this.randomDigits(3)}-${this.randomDigits(2)}-${this.randomDigits(4)}`,
-      username: `${firstName.toLowerCase()}${lastName.toLowerCase()}${uniqueSuffix}`,
-      password: `Pwd@${this.randomDigits(6)}`,
+      firstName: faker.person.firstName(),
+      lastName: faker.person.lastName(),
+      address: faker.location.streetAddress(),
+      city: faker.location.city(),
+      state: faker.location.state({ abbreviated: true }),
+      zipCode: faker.location.zipCode(),
+      phone: faker.string.numeric(10),
+      ssn: `${faker.string.numeric(3)}-${faker.string.numeric(2)}-${faker.string.numeric(4)}`,
+      username: faker.person.firstName() + faker.person.lastName(),
+      password: `Pwd@${faker.string.alphanumeric(6)}`,
     };
   }
 }
