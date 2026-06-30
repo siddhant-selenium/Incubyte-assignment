@@ -209,6 +209,12 @@ the HTML report and failure screenshots as build artifacts.
 
 ---
 
+## Known Application Defect
+
+The ParaBank registration form accepts whitespace-only values for mandatory fields (e.g., First Name, Last Name, Address). An automated test was designed for this behavior, but it is excluded from the passing regression suite because the failure is caused by the application, not the automation framework.
+
+---
+
 ## License
 
 MIT — for educational / assignment purposes.
